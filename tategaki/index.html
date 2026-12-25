@@ -30,6 +30,10 @@ textarea::placeholder{color:var(--dim);font-size:16px}
 #alt small{flex:none;font-size:13px;color:var(--dim)}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px}
 button{font:inherit;font-size:18px;min-height:52px;border:2px solid var(--ink);border-radius:8px;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}
+#listen{grid-column:1/-1;font-weight:700}
+#listen[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#note{flex:none;margin:0;padding:0 16px 8px;font-size:15px;color:var(--dim)}
+[hidden]{display:none!important}
 #clear{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 button:disabled{opacity:.3}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -40,7 +44,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline
 <textarea id="edit" rows="1" maxlength="300" enterkeyhint="done" aria-label="話す、または入力する欄" placeholder="ここを押し、キーボードのマイクで話す"></textarea>
 <main id="area" tabindex="0" aria-label="縦書きの表示"><div id="out" aria-live="polite"></div></main>
 <section id="alt" aria-label="同じ読みの漢字" hidden></section>
+<p id="note" role="status" hidden></p>
 <nav>
+<button id="listen" type="button" aria-pressed="false" hidden>続けて聞き取る</button>
 <button id="clear" type="button">消す</button>
 <button id="back" type="button">前の文</button>
 <button id="face" type="button">書体</button>
@@ -120,7 +126,7 @@ function choices() {
       k.type = 'button'; k.textContent = x;
       k.addEventListener('click', () => {
         const at = alt.scrollLeft;
-        put(text.slice(0, h.i) + x + text.slice(h.i + h.w.length));
+        fresh(); put(text.slice(0, h.i) + x + text.slice(h.i + h.w.length));
         alt.scrollLeft = at;
       });
       d.append(k);
@@ -149,11 +155,53 @@ function put(s) { text = edit.value = s; save('text', s); show(); }
 
 edit.addEventListener('input', () => { text = edit.value; save('text', text); show(); });
 edit.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); edit.blur(); } });
-$('clear').addEventListener('click', () => { keep(); put(''); edit.focus(); });  // すぐ次を話せるように欄を開く
+$('clear').addEventListener('click', () => { keep(); put(''); if (on) fresh(); else edit.focus(); });  // すぐ次を話せるように欄を開く
 $('back').addEventListener('click', () => {
   if (!past.length) return;
-  const s = past.pop(); save('past', past); put(s);
+  fresh(); const s = past.pop(); save('past', past); put(s);
 });
+// 続けて聞き取る：一度押すと、止めるまで聞き続け、話すたびに新しい文へ入れ替える
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const listen = $('listen'), note = $('note');
+let on = false, rec = null, quick = 0;
+const tell = s => { note.textContent = s; note.hidden = !s; };
+function hear() {
+  const r = rec = new SR(), began = Date.now();
+  let at = -1;                          // いま表示している発話の番号
+  r.lang = 'ja-JP'; r.continuous = r.interimResults = true;
+  r.onresult = e => {
+    if (r !== rec) return;
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const s = e.results[i][0].transcript.trim().slice(0, 300);
+      if (!s) continue;
+      quick = 0; tell('');
+      if (i !== at) { keep(); at = i; }
+      put(s);
+    }
+  };
+  r.onerror = e => {
+    if (r !== rec) return;
+    if (/not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error))
+      stop('マイクを使えませんでした。Safariで開き、マイクを許可してから、もう一度押してください');
+  };
+  r.onend = () => {                     // 無音などで切れたら、自動で聞き直す
+    if (r !== rec || !on) return;
+    quick = Date.now() - began < 1000 ? quick + 1 : 0;
+    if (quick > 3) return stop('聞き取りを続けられませんでした。もう一度押すか、キーボードのマイクをお使いください');
+    setTimeout(() => { if (r === rec && on) hear(); }, 250);
+  };
+  try { r.start(); } catch { stop('聞き取りを始められませんでした。もう一度押してください'); }
+}
+function drop() { const r = rec; rec = null; try { r?.abort(); } catch {} }
+function mark(v) { on = v; listen.setAttribute('aria-pressed', v); listen.textContent = v ? '聞き取り中（押すと止まる）' : '続けて聞き取る'; }
+function stop(why = '') { mark(false); drop(); tell(why); }
+function fresh() { if (on) { drop(); setTimeout(() => { if (on && !rec) hear(); }, 250); } }   // 話しかけの文で上書きしない
+if (SR) {
+  listen.hidden = false;
+  listen.addEventListener('click', () => { if (on) return stop(); edit.blur(); quick = 0; mark(true); tell(''); hear(); });
+  edit.addEventListener('focus', () => { if (on) stop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && on) stop(); });
+}
 const face = on => { document.body.classList.toggle('gothic', on); save('gothic', on); fit(); };
 $('face').addEventListener('click', () => face(!document.body.classList.contains('gothic')));
 

@@ -24,6 +24,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-
 #again,#slow{min-height:84px;white-space:nowrap;font-size:22px;font-weight:700}
 #again{background:var(--blue);border-color:var(--blue);color:#fff}
 label{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+form{display:grid;grid-template-columns:1fr auto;gap:10px}
+textarea{font:inherit;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 h2{margin:10px 0 0;font-size:17px}
 ul{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1px solid var(--line);padding:6px 0}
@@ -35,6 +38,7 @@ li button+button{color:var(--dim);padding:6px 10px}
 <p id="text" lang="en" aria-live="polite"></p>
 <div class="play"><button id="again" type="button">もう一度</button><button id="slow" type="button">ゆっくり</button></div>
 <p id="msg" role="status"></p>
+<form id="form"><textarea id="input" lang="en" rows="2" maxlength="500" aria-label="聞きたい英文" placeholder="聞きたい英文を入れる"></textarea><button>聞く</button></form>
 <label for="voice">声<select id="voice"></select></label>
 <h2 id="h" hidden>これまでの英文</h2>
 <ul id="list"></ul>
@@ -78,7 +82,7 @@ function show() {
     const s = document.createElement('span'); s.textContent = w;
     s.addEventListener('click', () => speak(w.replace(/^[^\w]+|[^\w]+$/g, ''), .7, s));
     return s;
-  })); else box.textContent = 'ショートカットで話した英語が、ここに出ます';
+  })); else box.textContent = '下の欄に英文を入れて「聞く」を押すと、ここに出ます';
   $('again').disabled = $('slow').disabled = !text || !synth;
   msg.textContent = !synth ? 'このブラウザでは声を出せません' : text ? TIP : '';
   $('h').hidden = !past.length;
@@ -91,17 +95,27 @@ function show() {
     li.append(a, d); return li;
   }));
 }
+function add(raw) {
+  const s = raw.replace(/\s+/g, ' ').trim().slice(0, 500);
+  if (!s) return false;
+  text = s; past = [s, ...past.filter(x => x !== s)].slice(0, 100); save('past', past);
+  return true;
+}
 // ショートカットから「#t=英文」を付けて開かれる
 function fromLink() {
   const m = location.hash.match(/^#t=(.+)/);
   if (m) {
     let s = m[1]; try { s = decodeURIComponent(s); } catch {}
-    s = s.replace(/\s+/g, ' ').trim().slice(0, 500);
-    if (s) { text = s; past = [s, ...past.filter(x => x !== s)].slice(0, 100); save('past', past); }
+    add(s);
     history.replaceState(null, '', location.pathname);   // 開き直した時に二重に足さない
   }
   show();
 }
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!add($('input').value)) { msg.textContent = '英文を入れてください'; return; }
+  $('input').value = ''; $('input').blur(); show(); scrollTo(0, 0); speak(text, 1);
+});
 $('again').addEventListener('click', () => speak(text, 1));
 $('slow').addEventListener('click', () => speak(text, .6));
 pick.addEventListener('change', () => { save('voice', pick.value); speak(text, 1); });

@@ -1,0 +1,29 @@
+name: 朝のニュース
+on:
+  schedule: # 日本時間 5:17 と 6:23（GitHubの遅れや失敗に備えて2回）
+    - cron: '17 20 * * *'
+    - cron: '23 21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [news/collect.py, .github/workflows/news.yml]
+permissions:
+  contents: write
+concurrency: news
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 news/collect.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add news/day.json
+          git diff --cached --quiet && exit 0
+          git commit -m '朝のニュースを更新'
+          git pull --rebase origin main
+          git push origin HEAD:main

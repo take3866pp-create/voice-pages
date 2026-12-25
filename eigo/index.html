@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>英語をもう一度</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="英語">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#fafafa);--dim:light-dark(#666,#aaa);--line:light-dark(#ccc,#444);--blue:#1746c7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:640px;min-height:100dvh;padding:16px;background:var(--bg);color:var(--ink);font:17px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;gap:14px}
+#text{margin:0;min-height:34dvh;display:flex;flex-wrap:wrap;align-content:center;gap:2px 10px;font:600 clamp(28px,9vw,44px)/1.3 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+#text span{cursor:pointer;border-radius:6px}
+#text .on{background:var(--blue);color:#fff}
+#text.hint{font-size:20px;color:var(--dim)}
+#msg{margin:0;min-height:26px;color:var(--dim);font-size:15px}
+button,select{font:inherit;min-height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 12px;touch-action:manipulation}
+button{cursor:pointer}button:disabled{opacity:.3}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.play{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+#again,#slow{min-height:84px;white-space:nowrap;font-size:22px;font-weight:700}
+#again{background:var(--blue);border-color:var(--blue);color:#fff}
+label{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+h2{margin:10px 0 0;font-size:17px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+li button{border:0;text-align:start;padding:6px 0}
+li button+button{color:var(--dim);padding:6px 10px}
+</style>
+</head>
+<body>
+<p id="text" lang="en" aria-live="polite"></p>
+<div class="play"><button id="again" type="button">もう一度</button><button id="slow" type="button">ゆっくり</button></div>
+<p id="msg" role="status"></p>
+<label for="voice">声<select id="voice"></select></label>
+<h2 id="h" hidden>これまでの英文</h2>
+<ul id="list"></ul>
+<script>
+{
+const $ = id => document.getElementById(id);
+const box = $('text'), msg = $('msg'), pick = $('voice'), synth = window.speechSynthesis;
+const TIP = '単語を押すと、その単語だけ聞けます';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('eigo-' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('eigo-' + k, JSON.stringify(v)); } catch {} };
+// 効果音のような声や、かなり昔の合成音声は一覧に出さない
+const ODD = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Deranged|Hysterical|Pipe Organ|Princess|Bruce|Agnes|Vicki|Victoria)\b/;
+let past = load('past', []), text = past[0] || '', voices = [];
+
+function listVoices() {
+  if (!synth) return;
+  voices = synth.getVoices().filter(v => /^en/i.test(v.lang) && !ODD.test(v.name));
+  const want = load('voice', '');
+  pick.replaceChildren(new Option('標準の声', ''), ...voices.map(v => new Option(v.name + '（' + v.lang + '）', v.voiceURI)));
+  pick.value = voices.some(v => v.voiceURI === want) ? want : '';
+}
+function speak(s, rate, mark) {
+  if (!synth || !s) return;
+  synth.cancel();                                  // 読み上げ中なら最初からやり直す
+  document.querySelectorAll('#text .on').forEach(x => x.classList.remove('on'));
+  const u = new SpeechSynthesisUtterance(s);
+  const v = voices.find(x => x.voiceURI === pick.value);
+  if (v) u.voice = v;
+  u.lang = v ? v.lang : 'en-US'; u.rate = rate;
+  mark?.classList.add('on');
+  u.onend = () => { mark?.classList.remove('on'); msg.textContent = TIP; };
+  u.onerror = e => {
+    mark?.classList.remove('on');
+    if (!/interrupted|canceled/.test(e.error)) msg.textContent = '声を出せませんでした。もう一度押してください';
+  };
+  synth.speak(u);
+}
+function show() {
+  box.classList.toggle('hint', !text);
+  if (text) box.replaceChildren(...text.split(/\s+/).map(w => {
+    const s = document.createElement('span'); s.textContent = w;
+    s.addEventListener('click', () => speak(w.replace(/^[^\w]+|[^\w]+$/g, ''), .7, s));
+    return s;
+  })); else box.textContent = 'ショートカットで話した英語が、ここに出ます';
+  $('again').disabled = $('slow').disabled = !text || !synth;
+  msg.textContent = !synth ? 'このブラウザでは声を出せません' : text ? TIP : '';
+  $('h').hidden = !past.length;
+  $('list').replaceChildren(...past.map(p => {
+    const li = document.createElement('li'), a = document.createElement('button'), d = document.createElement('button');
+    a.type = d.type = 'button'; a.lang = 'en'; a.textContent = p; d.textContent = '消す';
+    d.setAttribute('aria-label', '消す：' + p);
+    a.addEventListener('click', () => { text = p; show(); scrollTo(0, 0); speak(p, 1); });
+    d.addEventListener('click', () => { past = past.filter(x => x !== p); save('past', past); if (text === p) text = past[0] || ''; show(); });
+    li.append(a, d); return li;
+  }));
+}
+// ショートカットから「#t=英文」を付けて開かれる
+function fromLink() {
+  const m = location.hash.match(/^#t=(.+)/);
+  if (m) {
+    let s = m[1]; try { s = decodeURIComponent(s); } catch {}
+    s = s.replace(/\s+/g, ' ').trim().slice(0, 500);
+    if (s) { text = s; past = [s, ...past.filter(x => x !== s)].slice(0, 100); save('past', past); }
+    history.replaceState(null, '', location.pathname);   // 開き直した時に二重に足さない
+  }
+  show();
+}
+$('again').addEventListener('click', () => speak(text, 1));
+$('slow').addEventListener('click', () => speak(text, .6));
+pick.addEventListener('change', () => { save('voice', pick.value); speak(text, 1); });
+synth?.addEventListener?.('voiceschanged', listVoices);
+addEventListener('hashchange', fromLink);
+listVoices(); fromLink();
+}
+</script>
+</body>
+</html>

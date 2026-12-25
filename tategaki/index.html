@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>声の縦書き</title>
+<meta name="claude:search" content="話した短い日本語を、漢字混じりの大きな縦書きで画面いっぱいに表示する道具。上の欄を押し、キーボードのマイクで話すとすぐ縦書きになる。同じ読みの漢字（同音異義語）の候補が下に並び、押すと入れ替わる。消す、前の文に戻す、書体を変えることもできる。音声入力、筆談、字幕、vertical Japanese speech to text。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="縦書き">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#fafafa);--dim:light-dark(#666,#aaa);--line:light-dark(#ddd,#333);--red:#d7261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;min-height:0;margin:16px;overflow:auto hidden;display:flex;direction:rtl}
+#out{direction:ltr;writing-mode:vertical-rl;height:100%;margin:auto;flex:none;font-weight:600;line-height:1.25;line-break:strict;overflow-wrap:anywhere;white-space:pre-wrap;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif}
+.gothic #out{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+#out.hint{color:var(--dim)}
+#out i{font-style:normal;text-combine-upright:all}
+textarea{flex:none;margin:12px 16px 0;height:52px;font:inherit;font-size:20px;line-height:28px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);resize:none}
+textarea::placeholder{color:var(--dim);font-size:16px}
+#alt{flex:none;display:flex;align-items:center;gap:20px;overflow-x:auto;padding:4px 16px 12px}
+#alt[hidden]{display:none}
+#alt div{flex:none;display:flex;align-items:center;gap:6px}
+#alt b{font-size:22px;color:var(--red);border-bottom:3px solid}
+#alt button{flex:none;min-width:48px;min-height:48px;padding:0 10px;font-size:22px;border-width:1px}
+#alt small{flex:none;font-size:13px;color:var(--dim)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px}
+button{font:inherit;font-size:18px;min-height:52px;border:2px solid var(--ink);border-radius:8px;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}
+#clear{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button:disabled{opacity:.3}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-height:480px){main{margin:8px 16px}nav{padding-bottom:8px}button{min-height:44px}}
+</style>
+</head>
+<body>
+<textarea id="edit" rows="1" maxlength="300" enterkeyhint="done" aria-label="話す、または入力する欄" placeholder="ここを押し、キーボードのマイクで話す"></textarea>
+<main id="area" tabindex="0" aria-label="縦書きの表示"><div id="out" aria-live="polite"></div></main>
+<section id="alt" aria-label="同じ読みの漢字" hidden></section>
+<nav>
+<button id="clear" type="button">消す</button>
+<button id="back" type="button">前の文</button>
+<button id="face" type="button">書体</button>
+</nav>
+<script>
+{
+const $ = id => document.getElementById(id);
+const out = $('out'), area = $('area'), edit = $('edit');
+const HINT = '話した言葉が、ここに大きく出ます';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('tate-' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('tate-' + k, JSON.stringify(v)); } catch {} };
+
+let text = load('text', '');
+let past = load('past', []);          // これまでの文（新しいものが最後）
+
+// 縦書きの数字：2桁までは横に並べて1文字分に、3桁以上は全角で縦に並べる
+function draw(s, hint) {
+  out.replaceChildren(...s.split(/([0-9]+)/).filter(Boolean).map(p => {
+    if (!/^[0-9]+$/.test(p)) return p;
+    if (p.length > 2) return p.replace(/[0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0));
+    const i = document.createElement('i'); i.textContent = p; return i;
+  }));
+  out.classList.toggle('hint', !!hint);
+  fit();
+}
+// 画面に収まる最大の文字の大きさを探す。長い文は40pxで止め、横に動かして読む
+function fit() {
+  let lo = 40, hi = 240;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    out.style.fontSize = mid + 'px';
+    if (out.offsetWidth <= area.clientWidth && out.scrollHeight <= area.clientHeight + 1) lo = mid; else hi = mid;
+  }
+  out.style.fontSize = lo + 'px';
+  area.scrollLeft = 0;                // 右端（文の始まり）から見せる
+}
+// 同音異義語：homophones.json の表から、文中の言葉と同じ読みの漢字を探す
+const KANJI = /[\u3400-\u9fff々]/;
+const NEXT = {k: 'かきくけこい', g: 'がぎぐげごい', s: 'さしすせそ', t: 'たちつてとっ', n: 'なにぬねのん', b: 'ばびぶべぼん',
+  m: 'まみむめもん', r: 'らりるれろっ', u: 'わいうえおっ', 1: 'るれろよてたまなずらさち', i: 'いくかけさ'};
+const words = new Map();             // 漢字の言葉 → [種類, 候補の並び] の一覧
+const alt = $('alt');
+function find(s) {
+  const hits = [];
+  for (let i = 0; i < s.length;) {
+    let w = '', groups = [];
+    if (KANJI.test(s[i])) for (let n = Math.min(8, s.length - i); n > 0; n--) {
+      const base = s.slice(i, i + n), next = s[i + n] || '';
+      for (const [kind, list] of words.get(base) || []) {
+        const tail = kind === 'N' ? '' : next;    // 動詞などは送り仮名1文字まで含めて見る
+        if (kind !== 'N' && !(next && NEXT[kind].includes(next))) continue;
+        const full = base + tail;
+        if (full.length > w.length) { w = full; groups = []; }
+        if (full.length === w.length) groups.push(list.map(x => x + tail).filter(x => x !== full));
+      }
+    }
+    // 1文字だけの漢字が、数字や別の漢字に続く時（12時、東京都など）は候補を出さない
+    const part = w.length === 1 && (/[0-9０-９]/.test(s[i - 1] || '') || KANJI.test(s[i - 1] || '') || KANJI.test(s[i + 1] || ''));
+    if (w && !part) {
+      groups.sort((a, b) => a.length - b.length);  // 読みが複数ある時は、各読みの4つまでを先に並べる
+      const others = new Set();
+      for (const g of groups) g.slice(0, 4).forEach(x => others.add(x));
+      for (const g of groups) g.forEach(x => others.add(x));
+      if (others.size) hits.push({i, w, others});
+    }
+    i += w.length || 1;
+  }
+  return hits;
+}
+function choices() {
+  const hits = find(text);
+  alt.replaceChildren(...hits.map(h => {
+    const d = document.createElement('div'), b = document.createElement('b');
+    b.textContent = h.w; d.append(b);
+    for (const x of [...h.others].slice(0, 8)) {
+      const k = document.createElement('button');
+      k.type = 'button'; k.textContent = x;
+      k.addEventListener('click', () => {
+        const at = alt.scrollLeft;
+        put(text.slice(0, h.i) + x + text.slice(h.i + h.w.length));
+        alt.scrollLeft = at;
+      });
+      d.append(k);
+    }
+    return d;
+  }));
+  if (hits.length) { const c = document.createElement('small'); c.textContent = '辞書：JMdict（EDRDG）、wordfreq　CC BY-SA 4.0'; alt.append(c); }
+  alt.hidden = !hits.length;
+}
+fetch('homophones.json').then(r => r.json()).then(d => {
+  const add = (w, kind, list) => { if (!words.has(w)) words.set(w, []); words.get(w).push([kind, list]); };
+  for (const [, kind, all] of d.g) { const list = all.split(' '); for (const w of list) add(w, kind, list); }
+  for (const w of d.b.split(' ')) add(w, 'N', []);   // 候補はないが、途中で切らないための言葉
+  choices(); fit();
+}).catch(() => {});                                   // 表が読めなくても、縦書きは使える
+
+function show() {
+  $('back').disabled = !past.length;
+  choices();
+  draw(text.trim() || HINT, !text.trim());
+}
+function keep() {                     // 今の文を「前の文」に残す
+  if (text.trim()) { past = [...past, text.trim()].slice(-30); save('past', past); }
+}
+function put(s) { text = edit.value = s; save('text', s); show(); }
+
+edit.addEventListener('input', () => { text = edit.value; save('text', text); show(); });
+edit.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); edit.blur(); } });
+$('clear').addEventListener('click', () => { keep(); put(''); edit.focus(); });  // すぐ次を話せるように欄を開く
+$('back').addEventListener('click', () => {
+  if (!past.length) return;
+  const s = past.pop(); save('past', past); put(s);
+});
+const face = on => { document.body.classList.toggle('gothic', on); save('gothic', on); fit(); };
+$('face').addEventListener('click', () => face(!document.body.classList.contains('gothic')));
+
+const ro = new ResizeObserver(fit); ro.observe(area);
+document.fonts?.ready.then(fit);
+document.body.classList.toggle('gothic', load('gothic', false));
+// ショートカットから「#t=文章」を付けて開くと、その文章を表示する
+function fromLink() {
+  const m = location.hash.match(/^#t=(.+)/);
+  if (!m) return put(text);
+  let s = m[1]; try { s = decodeURIComponent(s); } catch {}
+  s = s.slice(0, 300);
+  if (s !== text) keep();
+  put(s);
+}
+// キーボードが出ている間は、残りの画面に合わせて表示を縮める
+const vv = window.visualViewport;
+vv?.addEventListener('resize', () => { document.body.style.height = vv.height + 'px'; });
+addEventListener('hashchange', fromLink);
+fromLink();
+}
+</script>
+</body>
+</html>

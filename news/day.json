@@ -1,6 +1,6 @@
 {
  "date": "2026-12-31",
- "updated": "10:01",
+ "updated": "10:46",
  "japan": [
   {
    "title": "浸水想定区域図に誤り 読売調査",
@@ -9,16 +9,16 @@
    "time": "12月31日 09:41"
   },
   {
-   "title": "県議会の業者選定 蔵内氏に確認",
-   "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608260",
-   "time": "12月31日 08:56"
-  },
-  {
    "title": "町長が急逝 冬に増える大動脈解離",
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608268",
    "time": "12月31日 09:55"
+  },
+  {
+   "title": "細断した文書をAIが復元 対策は",
+   "source": "Yahoo!ニュース",
+   "url": "https://news.yahoo.co.jp/pickup/6608272",
+   "time": "12月31日 10:21"
   },
   {
    "title": "鈴木彩艶 リバプールに5失点",
@@ -27,16 +27,16 @@
    "time": "12月31日 09:30"
   },
   {
+   "title": "箱根中継 社内の猛反対覆した執念",
+   "source": "Yahoo!ニュース",
+   "url": "https://news.yahoo.co.jp/pickup/6608271",
+   "time": "12月31日 10:20"
+  },
+  {
    "title": "大みそか特番 民放各局の戦略に差",
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608262",
    "time": "12月31日 09:10"
-  },
-  {
-   "title": "紅白 3年連続のサプライズ演出は",
-   "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608259",
-   "time": "12月31日 08:45"
   },
   {
    "title": "原発30km圏の全半壊1.4万件 能登",
@@ -51,16 +51,16 @@
    "time": "12月31日 07:36"
   },
   {
+   "title": "初日の出は見られる? 元日の天気",
+   "source": "Yahoo!ニュース",
+   "url": "https://news.yahoo.co.jp/pickup/6608273",
+   "time": "12月31日 10:43"
+  },
+  {
    "title": "同性婚訴訟原告ら8年にわたる思い",
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608239",
    "time": "12月30日 22:59"
-  },
-  {
-   "title": "外務省 キューバ危険情報引き上げ",
-   "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608099",
-   "time": "12月29日 22:31"
   },
   {
    "title": "酒酔い運転の摘発 九州などで急増",
@@ -141,6 +141,12 @@
    "time": "12月31日 07:32"
   },
   {
+   "title": "県議会の業者選定 蔵内氏に確認",
+   "source": "Yahoo!ニュース",
+   "url": "https://news.yahoo.co.jp/pickup/6608260",
+   "time": "12月31日 08:56"
+  },
+  {
    "title": "車3台絡む事故 4歳含む3人が死亡",
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608254",
@@ -175,12 +181,6 @@
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608240",
    "time": "12月30日 23:05"
-  },
-  {
-   "title": "メタAI責任者が謝罪 侮蔑的な言葉",
-   "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608226",
-   "time": "12月30日 21:12"
   }
  ],
  "world": [
@@ -218,7 +218,7 @@
    "title": "Bishop says more than 30 Christians beheaded in Mozambique",
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/cm3vvwq30vx2o",
-   "time": "12月31日 00:35"
+   "time": "12月31日 10:16"
   },
   {
    "title": "Bonding at Bite Club: The shark attack survivor group you hope to never join",
@@ -227,10 +227,10 @@
    "time": "12月31日 04:17"
   },
   {
-   "title": "Organisers halt Rose Parade as California pummelled by relentless storm",
+   "title": "California's Rose Parade postponed for first time ever over relentless storm",
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo",
-   "time": "12月31日 10:00"
+   "time": "12月31日 10:34"
   },
   {
    "title": "Meta AI boss apologises for using slur and calling humans 'stupid' in leaked audio",
@@ -323,6 +323,18 @@
    "time": "12月30日 12:31"
   },
   {
+   "title": "Rising costs and fears of blackouts: Inside the battle to keep Britain's lights on",
+   "source": "BBC News",
+   "url": "https://www.bbc.co.uk/news/articles/cwz0kze7zxjmo",
+   "time": "12月31日 09:07"
+  },
+  {
+   "title": "Australian supermarket giant Woolworths says cyber-attack cost it $647m",
+   "source": "BBC News",
+   "url": "https://www.bbc.co.uk/news/articles/cm933gg8dwl2o",
+   "time": "12月31日 10:38"
+  },
+  {
    "title": "Discount retailer Poundstretcher on brink of administration",
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/cq999y8ezkxxo",
@@ -351,18 +363,6 @@
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/cwkgg05kpddmo",
    "time": "12月29日 15:28"
-  },
-  {
-   "title": "VR glasses, new Xbox and 116-inch TVs - five gadgets to look out for in 2027",
-   "source": "BBC News",
-   "url": "https://www.bbc.co.uk/news/articles/cm8e00xw37lno",
-   "time": "12月29日 10:44"
-  },
-  {
-   "title": "England's record-breaking coastal path facing rerouting in battle with sea",
-   "source": "BBC News",
-   "url": "https://www.bbc.co.uk/news/articles/cmkggw51egl3o",
-   "time": "12月31日 09:10"
   }
  ]
 }

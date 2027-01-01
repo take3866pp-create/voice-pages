@@ -1,6 +1,6 @@
 {
  "date": "2027-01-01",
- "updated": "10:24",
+ "updated": "10:57",
  "japan": [
   {
    "title": "珠洲を「現代集落」へ 続く挑戦",
@@ -9,10 +9,16 @@
    "time": "1月1日 10:06"
   },
   {
-   "title": "郵便料金値上げ方針 はがき120円",
+   "title": "年賀状の元日配達 3億通下回る",
    "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608406",
-   "time": "1月1日 08:36"
+   "url": "https://news.yahoo.co.jp/pickup/6608418",
+   "time": "1月1日 10:24"
+  },
+  {
+   "title": "こどもNISAスタート 年間60万円",
+   "source": "Yahoo!ニュース",
+   "url": "https://news.yahoo.co.jp/pickup/6608413",
+   "time": "1月1日 09:46"
   },
   {
    "title": "ボウリング場 喉痛み訴え12人搬送",
@@ -27,16 +33,10 @@
    "time": "1月1日 09:36"
   },
   {
-   "title": "才木が結婚 阪神投手吉報ラッシュ",
+   "title": "紅白で歌唱短い出場者は 時間計測",
    "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608410",
-   "time": "1月1日 09:25"
-  },
-  {
-   "title": "神田愛花アナ 事務所移籍を発表",
-   "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608409",
-   "time": "1月1日 09:13"
+   "url": "https://news.yahoo.co.jp/pickup/6608415",
+   "time": "1月1日 10:00"
   },
   {
    "title": "河合郁人「ゴゴスマ」降板へ",
@@ -99,22 +99,16 @@
    "time": "12月31日 23:16"
   },
   {
-   "title": "こどもNISAスタート 年間60万円",
+   "title": "郵便料金値上げ方針 はがき120円",
    "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608413",
-   "time": "1月1日 09:46"
+   "url": "https://news.yahoo.co.jp/pickup/6608406",
+   "time": "1月1日 08:36"
   },
   {
    "title": "中国車を2042年まで販売禁止 米国",
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608291",
    "time": "12月31日 13:53"
-  },
-  {
-   "title": "チョコ市場前半戦 2トップけん引",
-   "source": "Yahoo!ニュース",
-   "url": "https://news.yahoo.co.jp/pickup/6608309",
-   "time": "12月31日 16:40"
   },
   {
    "title": "ケリングCEO謝罪 客への発言巡り",
@@ -181,9 +175,21 @@
    "source": "Yahoo!ニュース",
    "url": "https://news.yahoo.co.jp/pickup/6608335",
    "time": "12月31日 19:35"
+  },
+  {
+   "title": "融解する氷河 姿を現す貴重な遺物",
+   "source": "Yahoo!ニュース",
+   "url": "https://news.yahoo.co.jp/pickup/6608323",
+   "time": "12月31日 17:54"
   }
  ],
  "world": [
+  {
+   "title": "At least 60 dead after avalanche buries Kashmir village",
+   "source": "BBC News",
+   "url": "https://www.bbc.co.uk/news/articles/cw0778394981o",
+   "time": "1月1日 10:43"
+  },
   {
    "title": "Trump raises US auto tariffs on Canada in trade war escalation",
    "source": "BBC News",
@@ -201,12 +207,6 @@
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/cmwyynz2qyvlo",
    "time": "1月1日 10:08"
-  },
-  {
-   "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
-   "source": "BBC News",
-   "url": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o",
-   "time": "1月1日 02:53"
   },
   {
    "title": "Russia and Ukraine exchange more prisoners as new year ceasefire holds despite claims of violations",
@@ -335,6 +335,12 @@
    "time": "12月30日 21:51"
   },
   {
+   "title": "South Africans turn to drones to help tackle sky-high crime rate",
+   "source": "BBC News",
+   "url": "https://www.bbc.co.uk/news/articles/cwj33n44y14zo",
+   "time": "1月1日 09:38"
+  },
+  {
    "title": "Cubans tell BBC in Havana they want lives to improve but question whether US strikes will help",
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/crvgg8qxqn5wo",
@@ -357,12 +363,6 @@
    "source": "BBC News",
    "url": "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no",
    "time": "12月31日 03:49"
-  },
-  {
-   "title": "What reasons are US leaders giving for Cuba strikes?",
-   "source": "BBC News",
-   "url": "https://www.bbc.co.uk/news/articles/ckz66p2x3lzeo",
-   "time": "12月30日 20:43"
   }
  ]
 }
